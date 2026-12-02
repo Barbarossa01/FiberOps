@@ -1,0 +1,42 @@
+Why this project: it tells one story: "I took my telecom support experience and built a cloud platform around it." Almost no junior candidate can say that. It covers every skill on your CV (Python, NETCONF, Docker, AWS, Terraform, CI/CD, security), and each phase works and can be shown on its own.
+
+Phase 1: Fiber lab and collector (weeks 1–3, local, free)
+Run netopeer2 (an open-source NETCONF server) in Docker as a fake OLT. Give it a YANG model with PON ports and ONTs: serial number, status, received optical power and alarms.
+Write a Python simulator that changes values over time and creates faults: a fiber cut (8 ONTs lose signal), low optical power, an ONT that keeps dropping and reconnecting.
+Build a Python collector with ncclient that polls the OLTs, parses the XML and exposes metrics to Prometheus, with a local Grafana dashboard.
+Shows: Python, NETCONF/YANG, Docker Compose, monitoring.
+Phase 2: Move it to AWS with Terraform (weeks 4–7). This is your job-ready version.
+Terraform modules for:
+the network (VPC)
+container registry (ECR)
+ECS Fargate and a load balancer
+DynamoDB
+Secrets Manager for device passwords
+least-privilege IAM roles
+remote state in S3
+A FastAPI service for inventory, live ONT status and alarm history.
+GitHub Actions: tests, terraform plan/apply, Checkov and Trivy scans, and OIDC login to AWS so no keys are stored.
+Shows: AWS, Terraform, CI/CD, containers, cloud security basics. Start applying as soon as this phase works.
+Phase 3: Alerting and automation (weeks 8–10)
+Events flow through SQS to Lambda, which then notifies through SNS and opens a GitHub issue as a "ticket," with diagnostics attached.
+Alarm correlation. If 8 ONTs on the same PON port lose signal at once, raise one "probable fiber cut" incident, not 8 tickets. You know this from real work, and it's a great interview story.
+Provisioning. An API call provisions an ONT over NETCONF, with validation and rollback if it fails.
+Shows: event-driven design, network automation, reliability-engineering thinking.
+Phase 4: Security and incidents (weeks 11–13)
+Turn on CloudTrail, GuardDuty and VPC flow logs, and feed them into Wazuh, which you already know.
+Write detection rules for config changes made outside the pipeline, repeated NETCONF login failures, and IAM changes.
+Break the system on purpose three times and write a postmortem and runbook for each.
+Shows: your security background applied to cloud, which opens cloud security roles later.
+Phase 5: Kubernetes (2027, after you land the job)
+
+Move it to EKS or k3s with Helm and Argo CD. That doubles as practice for the CKA. Add an optional AI incident summarizer only once everything else works.
+
+Rules that matter
+Nothing from Adtran. No code, configs, internal docs, customer data or proprietary YANG. Use the public Broadband Forum xPON YANG models or write your own simplified one. Otherwise you take on legal risk, and an interviewer will ask whose work it is.
+Keep costs low. Run the lab on your laptop and avoid NAT gateways, which bill by the hour even when idle. Use DynamoDB on-demand, run terraform destroy after each session, and set a budget alarm before anything else.
+Finish phases in order. A finished Phase 2 is worth more than a half-built Phase 5. Big projects usually fail by sprawling.
+What recruiters should see
+README: a one-paragraph pitch, the diagram, the design decisions, the monthly cost and how to tear it down.
+A 3-minute demo video: fiber cut → correlated alarm → auto-created ticket → dashboard.
+A postmortems folder.
+CV line: "FiberOps: cloud platform monitoring and automating a simulated GPON network. Python/NETCONF collector, AWS (ECS, Lambda, DynamoDB) built with Terraform, GitHub Actions CI/CD with OIDC and security scanning, alarm correlation and auto-ticketing."
