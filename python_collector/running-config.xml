@@ -1,0 +1,23 @@
+<olt xmlns="urn:fiberops:pon-olt">
+  <name>OLT-FIBEROPS-01</name>
+  <pon-port>
+    <port-id>0/1</port-id>
+    <admin-state>enabled</admin-state>
+    <ont>
+      <ont-id>1</ont-id>
+      <serial-number>HWTC11223344</serial-number>
+    </ont>
+    <ont>
+      <ont-id>2</ont-id>
+      <serial-number>ALCL99887766</serial-number>
+    </ont>
+  </pon-port>
+  <pon-port>
+    <port-id>0/2</port-id>
+    <admin-state>enabled</admin-state>
+    <ont>
+      <ont-id>1</ont-id>
+      <serial-number>ZTEG55667788</serial-number>
+    </ont>
+  </pon-port>
+</olt>

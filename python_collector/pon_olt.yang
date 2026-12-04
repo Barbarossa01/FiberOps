@@ -1,0 +1,171 @@
+module pon-olt {
+  yang-version 1.1;
+  namespace "urn:fiberops:pon-olt";
+  prefix pon;
+
+  import ietf-yang-types {
+    prefix yang;
+  }
+
+  organization "FiberOps Lab";
+  description "Simulated OLT PON ports, ONTs, optical telemetry, and alarms.";
+
+  typedef alarm-type-t {
+    type enumeration {
+      enum los {
+        description "Loss of Signal from ONT";
+      }
+      enum dying-gasp {
+        description "ONT power failure indication";
+      }
+      enum low-rx-power {
+        description "Received optical power below threshold (-27.00 dBm)";
+      }
+      enum high-rx-power {
+        description "Received optical power above threshold (-8.00 dBm)";
+      }
+    }
+  }
+
+  typedef severity-t {
+    type enumeration {
+      enum critical;
+      enum major;
+      enum minor;
+      enum warning;
+    }
+  }
+
+  container olt {
+    description "Top-level OLT container";
+
+    leaf name {
+      type string;
+      default "OLT-FIBEROPS-01";
+    }
+
+    list pon-port {
+      key "port-id";
+      description "Physical PON ports on the OLT";
+
+      leaf port-id {
+        type string;
+        description "Format: slot/port (e.g., 0/1)";
+      }
+
+      leaf admin-state {
+        type enumeration {
+          enum enabled;
+          enum disabled;
+        }
+        default "enabled";
+      }
+
+      leaf oper-status {
+        type enumeration {
+          enum up;
+          enum down;
+        }
+        config false;
+        description "Live operational state of the PON port";
+      }
+
+      list ont {
+        key "ont-id";
+        description "ONTs provisioned on this PON port";
+
+        leaf ont-id {
+          type uint16 {
+            range "1..128";
+          }
+        }
+
+        leaf serial-number {
+          type string {
+            pattern '[A-Z0-9]{8,16}';
+          }
+          mandatory true;
+          description "Vendor serial number (e.g., HWTC1A2B3C4D)";
+        }
+
+        leaf status {
+          type enumeration {
+            enum active;
+            enum los;
+            enum dying-gasp;
+            enum offline;
+          }
+          config false;
+          description "Live ONT operational state";
+        }
+
+        leaf rx-optical-power {
+          type decimal64 {
+            fraction-digits 2;
+            range "-40.00..5.00";
+          }
+          units "dBm";
+          config false;
+          description "Received optical power at the ONT/OLT";
+        }
+
+        list active-alarm {
+          key "alarm-type";
+          config false;
+          description "Currently active alarms on this ONT";
+
+          leaf alarm-type {
+            type alarm-type-t;
+          }
+
+          leaf severity {
+            type severity-t;
+          }
+
+          leaf raised-time {
+            type yang:date-and-time;
+          }
+
+          leaf description {
+            type string;
+          }
+        }
+      }
+    }
+  }
+
+  notification ont-alarm-event {
+    description "Asynchronous alarm notification pushed when ONT state changes";
+
+    leaf port-id {
+      type string;
+      mandatory true;
+    }
+
+    leaf ont-id {
+      type uint16;
+      mandatory true;
+    }
+
+    leaf serial-number {
+      type string;
+    }
+
+    leaf alarm-type {
+      type alarm-type-t;
+      mandatory true;
+    }
+
+    leaf severity {
+      type severity-t;
+      mandatory true;
+    }
+
+    leaf rx-optical-power {
+      type decimal64 {
+        fraction-digits 2;
+      }
+      units "dBm";
+    }
+  }
+}

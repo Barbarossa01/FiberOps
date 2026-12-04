@@ -1,0 +1,8 @@
+docker start netopeer2
+docker exec netopeer2 sysrepocfg -X -d running -m pon-olt
+(If the output is empty, re-import it with docker exec netopeer2 sysrepocfg --import=/tmp/running_config.xml -d running -m pon-olt and save it with docker exec netopeer2 sysrepocfg --copy-from=running -d startup -m pon-olt)
+docker exec -d netopeer2 /tmp/oper_provider
+(If you haven't compiled /tmp/oper_provider yet, run docker exec netopeer2 gcc /tmp/oper_provider.c -o /tmp/oper_provider -lsysrepo -lyang first.)
+cd "C:\Users\Muhammad Zaindin\Documents\FiberOps"
+& ".\.venv\Scripts\Activate.ps1"
+python .\python_collector\main.py
