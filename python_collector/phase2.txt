@@ -1,0 +1,8 @@
+Thin API on your laptop, with just these endpoints:
+GET /health
+POST /telemetry (the collector pushes here)
+GET /onts and GET /onts/{id} (inventory and live status)
+GET /alarms (history)
+Dockerize it and run it with DynamoDB Local in Docker Compose. Point your collector at it. Once data flows from collector to API to database, move on.
+Terraform: S3 state bucket first, then VPC, ECR, DynamoDB and IAM. Push your image to ECR, then add ECS Fargate, the load balancer and Secrets Manager.
+GitHub Actions last, after you've deployed by hand at least once.
