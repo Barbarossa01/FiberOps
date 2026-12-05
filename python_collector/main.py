@@ -1,13 +1,16 @@
 import xml.etree.ElementTree as ET
 from ncclient import manager
 import json
+import requests
+import docker
+import psutil
 
 HOST = "localhost"
 PORT = 830
 USER = "netconf"
 PASS = "netconf"
 
-with manager.connect(
+""" with manager.connect(
     host=HOST,
     port=PORT,
     username=USER,
@@ -53,11 +56,31 @@ with manager.connect(
                 current_ont["alarm_list"].append(current_alarm)
             current_PON_port["ONT_list"].append(current_ont)
         pon_list.append(current_PON_port)
-    print(pon_list)
-
+    print(json.dumps(pon_list))
+ """
 # Pattern used above : 
 # Level 0 (Root): root_list = [] (created before Loop 1)
 # Level 1 (Loop 1): Create dict_A = { ..., "list_B": [] } → run Loop 2 → root_list.append(dict_A)
 # Level 2 (Loop 2): Create dict_C = { ..., "list_D": [] } → run Loop 3 → dict_A["list_B"].append(dict_C)
 # Level 3 (Loop 3): Create dict_E = { ... } → dict_C["list_D"].append(dict_E)
 
+
+# send post to FastAPI endpoint
+""" url = "http://localhost:8000/olt-telemetry"
+my_data = pon_list
+x = requests.post(url, json = my_data)
+print(x.text)
+"""
+
+client = docker.from_env()
+
+docker = client.containers.get("netopeer2")
+#print("Name:", docker.name)
+#print("Status:", docker.status)
+stats = docker.stats(stream=False)
+#print(stats["memory_stats"])
+
+url = "http://localhost:8000/olt-telemetry"
+my_data = stats["memory_stats"]
+x = requests.post(url, json =[my_data])
+print(x.status_code, x.text)
