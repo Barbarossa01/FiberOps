@@ -1,8 +1,24 @@
+Steps for Git Bash (MINGW64)
+1. Navigate to your python_collector folder and start the container:
+cd ~/Documents/"Projekt Grupowy"/QuizVerse/FiberOps/python_collector
 docker start netopeer2
-docker exec netopeer2 sysrepocfg -X -d running -m pon-olt
-(If the output is empty, re-import it with docker exec netopeer2 sysrepocfg --import=/tmp/running_config.xml -d running -m pon-olt and save it with docker exec netopeer2 sysrepocfg --copy-from=running -d startup -m pon-olt)
-docker exec -d netopeer2 /tmp/oper_provider
-(If you haven't compiled /tmp/oper_provider yet, run docker exec netopeer2 gcc /tmp/oper_provider.c -o /tmp/oper_provider -lsysrepo -lyang first.)
-cd "C:\Users\Muhammad Zaindin\Documents\FiberOps"
-& ".\.venv\Scripts\Activate.ps1"
-python .\python_collector\main.py
+Verification: Run docker ps and confirm netopeer2 shows status Up with port 0.0.0.0:830->830/tcp.
+2. Copy your files into the container /tmp/ directory:
+MSYS_NO_PATHCONV=1 docker cp pon_olt.yang netopeer2:/tmp/pon_olt.yang
+MSYS_NO_PATHCONV=1 docker cp running-config.xml netopeer2:/tmp/running-config.xml
+MSYS_NO_PATHCONV=1 docker cp operational-state.xml netopeer2:/tmp/operational-state.xml
+MSYS_NO_PATHCONV=1 docker cp oper_provider.c netopeer2:/tmp/oper_provider.c
+Verification: Run MSYS_NO_PATHCONV=1 docker exec netopeer2 ls /tmp and confirm all four files appear.
+3. Install the YANG schema (if not already installed) and load running + startup config:
+MSYS_NO_PATHCONV=1 docker exec netopeer2 sysrepoctl -i /tmp/pon_olt.yang
+MSYS_NO_PATHCONV=1 docker exec netopeer2 sysrepocfg --import=/tmp/running-config.xml -d running -m pon-olt
+MSYS_NO_PATHCONV=1 docker exec netopeer2 sysrepocfg --copy-from=running -d startup -m pon-olt
+(Note: If sysrepoctl -i says Module "pon-olt" is already in sysrepo, that is fine—continue to the next line.)Verification: Run MSYS_NO_PATHCONV=1 docker exec netopeer2 sysrepocfg -X -d running -m pon-olt and confirm it prints your <olt> XML.
+4.Compile and start the C operational telemetry provider in the background:
+MSYS_NO_PATHCONV=1 docker exec netopeer2 gcc /tmp/oper_provider.c -o /tmp/oper_provider -lsysrepo -lyang
+MSYS_NO_PATHCONV=1 docker exec -d netopeer2 /tmp/oper_provider
+Verification: Run MSYS_NO_PATHCONV=1 docker exec netopeer2 ps aux and confirm /tmp/oper_provider is listed alongside netopeer2-server.
+5. Activate your Python virtual environment and run main.py:
+source ../.venv/Scripts/activate
+python main.py
+(If your .venv is one folder higher, use source ../../.venv/Scripts/activate.)Verification: Your terminal prints PON Port 0/1 and PON Port 0/2 with live Status, Rx Power in dBm, and [ALARM] details.
