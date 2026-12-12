@@ -1,0 +1,27 @@
+time,label,test,metric,value,unit
+2026-12-12 20:25,first test,network,tcp_received_bps,19469704043,bit/s
+2026-12-12 20:25,first test,network,tcp_sent_bps,19474238831,bit/s
+2026-12-12 20:25,first test,network,tcp_retransmits,19736,count
+2026-12-12 20:25,first test,network,udp_bps,493432398,bit/s
+2026-12-12 20:25,first test,network,udp_jitter_ms,0.26311991953062647,ms
+2026-12-12 20:25,first test,network,udp_lost_percent,20.580879651960423,%
+2026-12-12 20:27,first test,disk,seq-write-1M_MBps,190.8,MB/s
+2026-12-12 20:27,first test,disk,seq-write-1M_iops,182,IOPS
+2026-12-12 20:27,first test,disk,seq-write-1M_lat_avg_ms,87.522,ms
+2026-12-12 20:27,first test,disk,seq-write-1M_lat_p99_ms,526.385,ms
+2026-12-12 20:27,first test,disk,seq-read-1M_MBps,175.0,MB/s
+2026-12-12 20:27,first test,disk,seq-read-1M_iops,167,IOPS
+2026-12-12 20:27,first test,disk,seq-read-1M_lat_avg_ms,95.722,ms
+2026-12-12 20:27,first test,disk,seq-read-1M_lat_p99_ms,166.724,ms
+2026-12-12 20:27,first test,disk,rand-write-4k_MBps,15.2,MB/s
+2026-12-12 20:27,first test,disk,rand-write-4k_iops,3711,IOPS
+2026-12-12 20:27,first test,disk,rand-write-4k_lat_avg_ms,8.611,ms
+2026-12-12 20:27,first test,disk,rand-write-4k_lat_p99_ms,25.297,ms
+2026-12-12 20:27,first test,disk,rand-read-4k_MBps,10.1,MB/s
+2026-12-12 20:27,first test,disk,rand-read-4k_iops,2467,IOPS
+2026-12-12 20:27,first test,disk,rand-read-4k_lat_avg_ms,12.958,ms
+2026-12-12 20:27,first test,disk,rand-read-4k_lat_p99_ms,41.681,ms
+2026-12-12 20:27,first test,stress,cpu_bogo_ops_per_s,1052.58,ops/s
+2026-12-12 20:27,first test,stress,vm_bogo_ops_per_s,0.0,ops/s
+2026-12-12 20:29,first test (fixed defaults),stress,cpu_bogo_ops_per_s,1165.3,ops/s
+2026-12-12 20:29,first test (fixed defaults),stress,vm_bogo_ops_per_s,4694.52,ops/s

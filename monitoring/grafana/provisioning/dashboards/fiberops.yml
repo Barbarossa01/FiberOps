@@ -1,0 +1,12 @@
+# Tells Grafana to load every dashboard JSON in /var/lib/grafana-dashboards
+# (mounted from monitoring/grafana/dashboards) into a "FiberOps" folder.
+apiVersion: 1
+
+providers:
+  - name: fiberops
+    folder: FiberOps
+    type: file
+    allowUiUpdates: true        # you can edit in the UI; export the JSON back to the file to keep changes
+    updateIntervalSeconds: 30   # picks up changes to the JSON files without a restart
+    options:
+      path: /var/lib/grafana-dashboards

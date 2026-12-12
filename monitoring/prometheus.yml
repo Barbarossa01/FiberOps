@@ -1,0 +1,29 @@
+global:
+  scrape_interval: 5s   # short interval so load tests show detail
+
+scrape_configs:
+  # python_collector/main.py - ONT metrics, container metrics, collector self-metrics
+  - job_name: fiberops-collector
+    static_configs:
+      - targets: ["host.docker.internal:9101"]
+
+  # perf/netconf_load.py - only "up" while a load test is running
+  - job_name: netconf-load
+    static_configs:
+      - targets: ["host.docker.internal:9102"]
+
+  # perf/run_locust.ps1 - Locust container on the "monitoring" network, only "up" while it runs
+  - job_name: locust
+    static_configs:
+      - targets: ["locust:9646"]
+
+  # Pushgateway - final results pushed by perf/infra_tests.py (iperf3, fio, stress-ng)
+  - job_name: pushgateway
+    honor_labels: true   # keep the job/test labels the tests pushed
+    static_configs:
+      - targets: ["pushgateway:9091"]
+
+  # lab/ont_simulator.py --live - only "up" while the simulator runs in live mode
+  - job_name: ont-simulator
+    static_configs:
+      - targets: ["host.docker.internal:9103"]

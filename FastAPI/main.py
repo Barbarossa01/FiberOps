@@ -2,19 +2,22 @@ from fastapi import FastAPI, HTTPException
 from datetime import datetime, timezone
 from decimal import Decimal
 import json
+import os
 import boto3
 from boto3.dynamodb.conditions import Key
 app = FastAPI()
 
+# Defaults = the local lab. Override with environment variables, e.g. in Docker:
+#   DYNAMODB_ENDPOINT=http://host.docker.internal:8001  TABLE_NAME=OltTelemetry-loadtest
 dynamodb = boto3.resource(
     "dynamodb",
-    endpoint_url="http://localhost:8001",
-    region_name="us-east-1",
+    endpoint_url=os.getenv("DYNAMODB_ENDPOINT", "http://localhost:8001"),
+    region_name=os.getenv("AWS_REGION", "us-east-1"),
     aws_access_key_id="dummy",
     aws_secret_access_key="dummy",
 )
 
-TABLE_NAME = "OltTelemetry"
+TABLE_NAME = os.getenv("TABLE_NAME", "OltTelemetry")
 
 existing_tables = [t.name for t in dynamodb.tables.all()]
 if TABLE_NAME not in existing_tables:
