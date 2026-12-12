@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FiberOps lab architecture</title>
+<meta name="claude:search" content="Architecture diagram of the FiberOps lab: a simulated fibre network (OLT) running in Docker, polled over NETCONF by a Python collector, stored in DynamoDB Local, monitored with Prometheus and Grafana, and load-tested with Locust, iperf3, fio and stress-ng. The page shows one labelled system diagram followed by tables explaining what each container and script does, its port and technology. Also known as a system overview or component map.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Inter:wght@400;600&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#16191c);--ink:light-dark(#0b0d0f,#eef1f3);--panel:light-dark(#d5dbe0,#262b30);--box:light-dark(#ffffff,#1b1f23);--mut:light-dark(#46505a,#aab3bb);--line:light-dark(#b9c1c8,#3a4148);--red:light-dark(#d81f14,#ff5a4c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Inter Tight",Inter,system-ui,sans-serif;font-weight:700;line-height:1.1;margin:0}
+h1{font-size:clamp(32px,4.4vw,50px);line-height:1.05}
+h2{font-size:clamp(24px,2.6vw,32px);margin-bottom:8px}
+h3{font-size:19px;margin:28px 0 8px}
+p{margin:0 0 12px;max-width:70ch}
+.band{padding-block:clamp(28px,4vw,56px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.top{background:var(--panel)}
+.top p{font-size:18px;margin-top:14px;color:var(--ink)}
+.scroll{overflow-x:auto}
+figure{margin:24px 0 0}
+figure .scroll{background:var(--bg);border-radius:14px;padding:12px}
+svg.arch{display:block;width:100%;min-width:980px;height:auto;color:var(--ink)}
+svg.arch text{font-family:Inter,system-ui,sans-serif}
+figcaption{margin-top:12px;color:var(--mut);font-size:15px;max-width:90ch}
+figcaption b{color:var(--red)}
+nav.scroll{display:flex;gap:18px;margin-top:20px;font-size:15px}
+nav a{color:var(--ink);text-underline-offset:3px}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th{font-family:"Inter Tight",Inter,sans-serif;text-align:left;font-weight:600;color:var(--mut);border-bottom:2px solid var(--ink);padding:8px 10px}
+td{padding:10px;border-bottom:1px solid var(--line);vertical-align:top}
+td:first-child{font-weight:600;white-space:nowrap}
+td:nth-child(3){white-space:nowrap}
+code{font:14px/1.4 ui-monospace,Consolas,monospace;overflow-wrap:anywhere}
+ol.steps{list-style:none;counter-reset:s;padding:0;margin:20px 0 0;display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+ol.steps li{counter-increment:s;background:var(--panel);border-radius:12px;padding:16px;font-size:15px}
+ol.steps li::before{content:"Step " counter(s);display:block;font-family:"Inter Tight",sans-serif;font-weight:700;font-size:15px;margin-bottom:6px}
+ol.steps li.olt{background:var(--red);color:#fff}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px;padding:0;list-style:none}
+.chips li{border:1.5px solid var(--ink);border-radius:999px;padding:4px 12px;font-size:14px}
+.next{background:var(--ink);color:var(--bg)}
+.next .flow{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:16px;font-size:15px}
+.next .flow span{border:1.5px solid currentColor;border-radius:8px;padding:6px 12px}
+.next .flow i{font-style:normal;opacity:.7}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start;white-space:normal}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;font-weight:400;color:var(--mut)}.stack td:empty{display:none}.stack tr{border-bottom:1px solid var(--line)}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<header class="band top">
+<div class="wrap">
+<h1>FiberOps lab architecture</h1>
+<p>A fake fibre network runs in Docker, a Python collector polls it over NETCONF, the data lands in DynamoDB Local, Prometheus and Grafana watch everything, and five load tests push it to its limits. All of it runs on one laptop.</p>
+
+<figure>
+<div class="scroll">
+<svg class="arch" viewBox="0 0 1200 850" role="img" aria-label="FiberOps architecture: Python scripts on the laptop talk NETCONF to the netopeer2 fake OLT container, the API stores snapshots in DynamoDB Local, Prometheus scrapes metrics and Grafana shows them, and load-test containers start on demand.">
+<defs>
+<marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker>
+<marker id="ahr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--red)"/></marker>
+</defs>
+
+<!-- group panels -->
+<g fill="var(--panel)">
+<rect x="20" y="50" width="330" height="710" rx="14"/>
+<rect x="490" y="50" width="330" height="610" rx="14"/>
+<rect x="870" y="50" width="310" height="420" rx="14"/>
+<rect x="870" y="490" width="310" height="340" rx="14"/>
+</g>
+<g font-size="15" font-weight="600" fill="currentColor">
+<text x="40" y="82">Your laptop · Python .venv</text>
+<text x="510" y="82">Docker · core lab</text>
+<text x="890" y="82">Docker · monitoring</text>
+<text x="890" y="522">Docker · load tests, on demand</text>
+</g>
+
+<!-- host boxes -->
+<g fill="var(--box)" stroke="currentColor" stroke-width="1.5">
+<rect x="40" y="100" width="290" height="84" rx="8"/>
+<rect x="40" y="215" width="290" height="84" rx="8"/>
+<rect x="40" y="330" width="290" height="84" rx="8"/>
+<rect x="40" y="445" width="290" height="84" rx="8"/>
+<rect x="40" y="560" width="290" height="84" rx="8"/>
+<rect x="40" y="675" width="290" height="64" rx="8"/>
+</g>
+<g fill="currentColor">
+<text x="56" y="126" font-size="16" font-weight="600">ONT simulator</text>
+<text x="56" y="148" font-size="13" fill="var(--mut)">lab/ont_simulator.py</text>
+<text x="56" y="168" font-size="13">100 to 5,000 ONTs, live faults · :9103</text>
+
+<text x="56" y="241" font-size="16" font-weight="600">NETCONF load test</text>
+<text x="56" y="263" font-size="13" fill="var(--mut)">perf/netconf_load.py</text>
+<text x="56" y="283" font-size="13">1 to 20 parallel clients · :9102</text>
+
+<text x="56" y="356" font-size="16" font-weight="600">Collector</text>
+<text x="56" y="378" font-size="13" fill="var(--mut)">python_collector/main.py</text>
+<text x="56" y="398" font-size="13">ONT + container metrics · :9101</text>
+
+<text x="56" y="471" font-size="16" font-weight="600">FastAPI</text>
+<text x="56" y="493" font-size="13" fill="var(--mut)">FastAPI/main.py · uvicorn :8000</text>
+<text x="56" y="513" font-size="13">stores whole-OLT snapshots</text>
+
+<text x="56" y="586" font-size="16" font-weight="600">Infra test runner</text>
+<text x="56" y="608" font-size="13" fill="var(--mut)">perf/infra_tests.py</text>
+<text x="56" y="628" font-size="13">network, disk, CPU/RAM → Pushgateway</text>
+
+<text x="56" y="700" font-size="16" font-weight="600">start-all.ps1</text>
+<text x="56" y="722" font-size="13" fill="var(--mut)">starts the whole lab in one command</text>
+</g>
+
+<!-- netopeer2: the fake OLT -->
+<rect x="510" y="100" width="290" height="314" rx="8" fill="var(--box)" stroke="var(--red)" stroke-width="2.5"/>
+<text x="526" y="128" font-size="16" font-weight="600" fill="currentColor">netopeer2 · the fake OLT</text>
+<text x="526" y="150" font-size="13" fill="var(--mut)">NETCONF over SSH :830</text>
+<g fill="none" stroke="currentColor" stroke-width="1.2" stroke-dasharray="5 4">
+<rect x="526" y="166" width="258" height="70" rx="6"/>
+<rect x="526" y="250" width="258" height="86" rx="6"/>
+</g>
+<g fill="currentColor" font-size="13">
+<text x="540" y="190" font-size="14" font-weight="600">sysrepo datastore</text>
+<text x="540" y="212">pon-olt YANG + running config</text>
+<text x="540" y="274" font-size="14" font-weight="600">oper_provider (C)</text>
+<text x="540" y="296">re-reads operational-state.xml</text>
+<text x="540" y="316">on every NETCONF request</text>
+<text x="526" y="366">Replies with PON ports, ONTs,</text>
+<text x="526" y="386">Rx power and active alarms</text>
+</g>
+
+<!-- dynamodb + docker engine -->
+<g fill="var(--box)" stroke="currentColor" stroke-width="1.5">
+<rect x="510" y="445" width="290" height="84" rx="8"/>
+<rect x="510" y="560" width="290" height="84" rx="8"/>
+</g>
+<g fill="currentColor">
+<text x="526" y="471" font-size="16" font-weight="600">DynamoDB Local</text>
+<text x="526" y="493" font-size="13" fill="var(--mut)">amazon/dynamodb-local · :8001</text>
+<text x="526" y="513" font-size="13">OltTelemetry + OltTelemetry-loadtest</text>
+<text x="526" y="586" font-size="16" font-weight="600">Docker Engine</text>
+<text x="526" y="608" font-size="13" fill="var(--mut)">Docker Desktop on WSL2</text>
+<text x="526" y="628" font-size="13">runs containers, gives collector stats</text>
+</g>
+
+<!-- monitoring boxes -->
+<g fill="var(--box)" stroke="currentColor" stroke-width="1.5">
+<rect x="890" y="100" width="270" height="84" rx="8"/>
+<rect x="890" y="220" width="270" height="120" rx="8"/>
+<rect x="890" y="370" width="270" height="84" rx="8"/>
+</g>
+<g fill="currentColor">
+<text x="906" y="126" font-size="16" font-weight="600">Grafana</text>
+<text x="906" y="148" font-size="13" fill="var(--mut)">grafana/grafana · :3000</text>
+<text x="906" y="168" font-size="13">Performance &amp; Load dashboard</text>
+
+<text x="906" y="246" font-size="16" font-weight="600">Prometheus</text>
+<text x="906" y="268" font-size="13" fill="var(--mut)">prom/prometheus · :9090</text>
+<text x="906" y="290" font-size="13">scrapes every 5 s: collector,</text>
+<text x="906" y="308" font-size="13">simulator, NETCONF load test,</text>
+<text x="906" y="326" font-size="13">Locust, Pushgateway</text>
+
+<text x="906" y="396" font-size="16" font-weight="600">Pushgateway</text>
+<text x="906" y="418" font-size="13" fill="var(--mut)">prom/pushgateway · :9091</text>
+<text x="906" y="438" font-size="13">last iperf3, fio, stress-ng results</text>
+</g>
+
+<!-- on-demand boxes -->
+<g fill="var(--box)" stroke="currentColor" stroke-width="1.5">
+<rect x="890" y="540" width="270" height="72" rx="8"/>
+<rect x="890" y="640" width="270" height="72" rx="8"/>
+<rect x="890" y="740" width="270" height="72" rx="8"/>
+</g>
+<g fill="currentColor">
+<text x="906" y="566" font-size="16" font-weight="600">Locust</text>
+<text x="906" y="588" font-size="13" fill="var(--mut)">fiberops-locust · UI :8089</text>
+<text x="906" y="666" font-size="16" font-weight="600">fiberops-api-loadtest</text>
+<text x="906" y="688" font-size="13" fill="var(--mut)">FastAPI in Docker · :8002</text>
+<text x="906" y="766" font-size="16" font-weight="600">perf-iperf · perf-fio · perf-stress</text>
+<text x="906" y="788" font-size="13" fill="var(--mut)">fiberops-perf-tools (Alpine)</text>
+</g>
+
+<!-- NETCONF arrows (red) -->
+<g stroke="var(--red)" stroke-width="2.2" fill="none" marker-end="url(#ahr)">
+<line x1="330" y1="142" x2="508" y2="142"/>
+<line x1="330" y1="257" x2="508" y2="257"/>
+<line x1="330" y1="372" x2="508" y2="372"/>
+</g>
+<g fill="var(--red)" font-size="13" font-weight="600" text-anchor="middle">
+<text x="420" y="134">writes state XML</text>
+<text x="420" y="249">parallel gets</text>
+<text x="420" y="364">get every 15 s</text>
+</g>
+
+<!-- other arrows -->
+<g stroke="currentColor" stroke-width="1.6" fill="none" marker-end="url(#ah)">
+<line x1="185" y1="414" x2="185" y2="443"/>
+<line x1="330" y1="487" x2="508" y2="487"/>
+<line x1="330" y1="602" x2="508" y2="602"/>
+<polyline points="800,602 832,602 832,776 888,776"/>
+<polyline points="890,676 862,676 862,500 802,500"/>
+<line x1="1025" y1="184" x2="1025" y2="218"/>
+<line x1="1025" y1="340" x2="1025" y2="368"/>
+<line x1="1025" y1="612" x2="1025" y2="638"/>
+</g>
+<g fill="currentColor" font-size="13">
+<text x="195" y="434">POST JSON</text>
+<text x="420" y="479" text-anchor="middle">put_item / query</text>
+<text x="420" y="594" text-anchor="middle">docker run perf-*</text>
+<text x="826" y="720" text-anchor="middle" transform="rotate(-90 826 720)">starts</text>
+<text x="853" y="590" text-anchor="middle" transform="rotate(-90 853 590)">test table</text>
+<text x="1035" y="206">PromQL</text>
+<text x="1035" y="359">scrapes</text>
+<text x="1035" y="630">HTTP load</text>
+</g>
+</svg>
+</div>
+<figcaption><b>Red</b> is the telecom path: everything that talks to the fake OLT. Prometheus pulls metrics from every component that shows a port in the 9100s, plus Locust (:9646) and the Pushgateway, every 5 seconds.</figcaption>
+</figure>
+
+<nav class="scroll"><a href="#parts">What each part does</a><a href="#poll">One poll, step by step</a><a href="#stack">Tech stack</a><a href="#next">Next: AWS</a></nav>
+</div>
+</header>
+
+<section class="band" id="parts">
+<div class="wrap">
+<h2>What each part does</h2>
+
+<h3>Your laptop: Python scripts in the .venv</h3>
+<table class="stack">
+<thead><tr><th>Part</th><th>Built with</th><th>Port</th><th>What it does</th></tr></thead>
+<tbody>
+<tr><td>start-all.ps1</td><td>PowerShell</td><td>none</td><td>Starts Docker Desktop, every container, the OLT telemetry provider, and the API and collector windows. Safe to run twice.</td></tr>
+<tr><td>Collector</td><td>Python: ncclient, prometheus-client, Docker SDK, requests</td><td>9101</td><td>Every 15 s: one NETCONF <code>get</code> of the whole OLT, turns ports, ONTs, Rx power and alarms into metrics, reads CPU, RAM, disk and network of every container, and POSTs the snapshot to the API.</td></tr>
+<tr><td>FastAPI</td><td>Python: FastAPI, uvicorn, boto3</td><td>8000</td><td><code>POST /olt-telemetry</code> saves one snapshot as one DynamoDB item. <code>GET /olt-telemetry</code> returns the newest ones.</td></tr>
+<tr><td>ONT simulator</td><td>Python</td><td>9103</td><td>Generates config and state XML for any number of ONTs and loads it into netopeer2. Live mode drifts Rx power and injects LOS, low power, dying gasp, flapping and fibre cuts.</td></tr>
+<tr><td>NETCONF load test</td><td>Python threads, ncclient</td><td>9102</td><td>Runs steps of 1 to N parallel NETCONF sessions, measures latency percentiles, saves results to <code>perf/results/netconf_load.csv</code>.</td></tr>
+<tr><td>Infra test runner</td><td>Python</td><td>none</td><td>Starts the perf-* containers, reads iperf3, fio and stress-ng output, pushes the results to the Pushgateway and <code>perf/results/infra_tests.csv</code>.</td></tr>
+</tbody>
+</table>
+
+<h3>Docker: core lab</h3>
+<table class="stack">
+<thead><tr><th>Container</th><th>Image</th><th>Port</th><th>What it does</th></tr></thead>
+<tbody>
+<tr><td>netopeer2</td><td>sysrepo/sysrepo-netopeer2</td><td>830</td><td>NETCONF server playing the OLT. sysrepo holds the <code>pon-olt</code> YANG model and config; <code>oper_provider</code>, a small C program, supplies the live state from <code>operational-state.xml</code>.</td></tr>
+<tr><td>dynamodb-local</td><td>amazon/dynamodb-local</td><td>8001 → 8000</td><td>DynamoDB on your laptop. Table <code>OltTelemetry</code> holds real snapshots, <code>OltTelemetry-loadtest</code> holds test data. Data lives inside the container.</td></tr>
+<tr><td>Docker Engine</td><td>Docker Desktop on WSL2, 4 CPUs, 4 GB</td><td>none</td><td>Runs every container. Its API gives the collector per-container CPU, RAM, disk and network numbers.</td></tr>
+</tbody>
+</table>
+
+<h3>Docker: monitoring (network "monitoring")</h3>
+<table class="stack">
+<thead><tr><th>Container</th><th>Image</th><th>Port</th><th>What it does</th></tr></thead>
+<tbody>
+<tr><td>prometheus</td><td>prom/prometheus</td><td>9090</td><td>Pulls metrics every 5 s from the collector, simulator, NETCONF load test, Locust and Pushgateway. Config in <code>monitoring/prometheus.yml</code>, history in volume <code>prometheus-data</code>.</td></tr>
+<tr><td>grafana</td><td>grafana/grafana</td><td>3000</td><td>Shows the "Performance &amp; Load" dashboard. Its data source and dashboard load automatically from <code>monitoring/grafana</code>.</td></tr>
+<tr><td>pushgateway</td><td>prom/pushgateway</td><td>9091</td><td>Keeps the last result of each infra test so Prometheus can collect numbers from short jobs.</td></tr>
+</tbody>
+</table>
+
+<h3>Docker: load-test containers, started only for a test</h3>
+<table class="stack">
+<thead><tr><th>Container</th><th>Image</th><th>Port</th><th>What it does</th></tr></thead>
+<tbody>
+<tr><td>locust</td><td>fiberops-locust: Locust + prometheus-client</td><td>8089, 9646</td><td>Simulated users POST OLT snapshots and GET the latest ones. Web UI on 8089, metrics on 9646. Started by <code>perf/run_locust.ps1</code>.</td></tr>
+<tr><td>fiberops-api-loadtest</td><td>fiberops-api: python:3.13-slim + uv</td><td>8002</td><td>The same FastAPI code in a container, writing to <code>OltTelemetry-loadtest</code> so real data stays clean.</td></tr>
+<tr><td>perf-iperf-server, perf-iperf-client</td><td>fiberops-perf-tools: Alpine</td><td>internal</td><td>iperf3 TCP and UDP bandwidth between two containers.</td></tr>
+<tr><td>perf-fio</td><td>fiberops-perf-tools</td><td>none</td><td>fio: sequential 1 MB and random 4 KB reads and writes on a temporary volume.</td></tr>
+<tr><td>perf-stress</td><td>fiberops-perf-tools</td><td>none</td><td>stress-ng CPU and memory pressure, to see how the rest of the lab copes.</td></tr>
+</tbody>
+</table>
+</div>
+</section>
+
+<section class="band top" id="poll">
+<div class="wrap">
+<h2>One poll, step by step</h2>
+<p>What happens every 15 seconds while the lab runs.</p>
+<ol class="steps">
+<li class="olt">The collector opens SSH to netopeer2 on port 830 and sends a NETCONF <code>get</code> for <code>/pon:olt</code>.</li>
+<li class="olt">sysrepo asks <code>oper_provider</code>, which reads <code>operational-state.xml</code>, the file the simulator keeps rewriting.</li>
+<li>The collector parses ports, ONTs, Rx power and alarms, and updates its metrics on port 9101.</li>
+<li>It POSTs the snapshot as JSON to FastAPI, which writes one item to DynamoDB Local.</li>
+<li>Prometheus scrapes port 9101 and Grafana draws the new points.</li>
+</ol>
+</div>
+</section>
+
+<section class="band" id="stack">
+<div class="wrap">
+<h2>Tech stack</h2>
+<ul class="chips">
+<li>NETCONF</li><li>YANG</li><li>sysrepo + libyang (C)</li><li>Python</li><li>ncclient</li><li>FastAPI</li><li>uvicorn</li><li>boto3</li><li>DynamoDB Local</li><li>Docker Desktop</li><li>Docker SDK</li><li>uv</li><li>Prometheus</li><li>prometheus-client</li><li>Pushgateway</li><li>Grafana</li><li>Locust</li><li>iperf3</li><li>fio</li><li>stress-ng</li><li>PowerShell</li><li>Terraform</li>
+</ul>
+</div>
+</section>
+
+<section class="band next" id="next">
+<div class="wrap">
+<h2>Next: AWS, planned and not built yet</h2>
+<p>Phase 2 moves the API and database to AWS with Terraform, using the <code>fiberops-terraform</code> IAM user and the API's Dockerfile.</p>
+<div class="flow"><span>Terraform, state in S3</span><i>→</i><span>VPC</span><i>→</i><span>ECR</span><i>→</i><span>ECS Fargate + load balancer</span><i>→</i><span>DynamoDB</span><i>+</i><span>Secrets Manager</span><i>+</i><span>IAM roles</span><i>→</i><span>GitHub Actions</span></div>
+</div>
+</section>
+
+</body>
+</html>
