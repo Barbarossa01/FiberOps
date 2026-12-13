@@ -109,6 +109,7 @@ def test_network(args):
     time.sleep(2)
     rows, metrics = [], []
     try:
+        print(f"   TCP running for {args.duration}s ...", flush=True)
         r = docker("run", "--rm", "--name", "perf-iperf-client", "--network", NETWORK, IMAGE,
                    "iperf3", "-c", "perf-iperf-server", "-t", str(args.duration), "-P", str(args.parallel), "-J")
         end = parse_json(r.stdout)["end"]
@@ -123,6 +124,7 @@ def test_network(args):
                     ("perf_network_tcp_retransmits", {}, retr, "TCP retransmits during the iperf3 test")]
 
         if args.udp:
+            print(f"   UDP at {args.udp} running for {args.duration}s ...", flush=True)
             r = docker("run", "--rm", "--name", "perf-iperf-client", "--network", NETWORK, IMAGE,
                        "iperf3", "-c", "perf-iperf-server", "-u", "-b", args.udp, "-t", str(args.duration), "-J")
             s = parse_json(r.stdout)["end"]["sum"]
@@ -135,7 +137,7 @@ def test_network(args):
                         ("perf_network_udp_jitter_ms", {}, s["jitter_ms"], "UDP jitter in the iperf3 test"),
                         ("perf_network_udp_lost_percent", {}, s["lost_percent"], "UDP packet loss in the iperf3 test")]
     finally:
-        docker("rm", "-f", "perf-iperf-server", check=False)
+        docker("rm", "-f", "perf-iperf-client", "perf-iperf-server", check=False)
     return rows, metrics
 
 
@@ -260,4 +262,8 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    try:
+        main()
+    except KeyboardInterrupt:
+        print("\nStopped (Ctrl+C). Test containers were removed; results of finished tests are saved.")
+        sys.exit(130)

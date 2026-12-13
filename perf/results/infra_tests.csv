@@ -25,3 +25,33 @@ time,label,test,metric,value,unit
 2026-12-12 20:27,first test,stress,vm_bogo_ops_per_s,0.0,ops/s
 2026-12-12 20:29,first test (fixed defaults),stress,cpu_bogo_ops_per_s,1165.3,ops/s
 2026-12-12 20:29,first test (fixed defaults),stress,vm_bogo_ops_per_s,4694.52,ops/s
+2026-12-13 15:56,,network,tcp_received_bps,5441853400,bit/s
+2026-12-13 15:56,,network,tcp_sent_bps,5444421700,bit/s
+2026-12-13 15:56,,network,tcp_retransmits,4953,count
+2026-12-13 15:56,,network,udp_bps,344592017,bit/s
+2026-12-13 15:56,,network,udp_jitter_ms,0.07464654436450073,ms
+2026-12-13 15:56,,network,udp_lost_percent,37.05744328954268,%
+2026-12-13 16:06,"baseline, idle lab",network,tcp_received_bps,9395753209,bit/s
+2026-12-13 16:06,"baseline, idle lab",network,tcp_sent_bps,9396218969,bit/s
+2026-12-13 16:06,"baseline, idle lab",network,tcp_retransmits,4206,count
+2026-12-13 16:06,"baseline, idle lab",network,udp_bps,464746087,bit/s
+2026-12-13 16:06,"baseline, idle lab",network,udp_jitter_ms,0.013552552126227425,ms
+2026-12-13 16:06,"baseline, idle lab",network,udp_lost_percent,29.21503742407387,%
+2026-12-13 16:08,"baseline, idle lab",disk,seq-write-1M_MBps,61.2,MB/s
+2026-12-13 16:08,"baseline, idle lab",disk,seq-write-1M_iops,58,IOPS
+2026-12-13 16:08,"baseline, idle lab",disk,seq-write-1M_lat_avg_ms,272.328,ms
+2026-12-13 16:08,"baseline, idle lab",disk,seq-write-1M_lat_p99_ms,1350.566,ms
+2026-12-13 16:08,"baseline, idle lab",disk,seq-read-1M_MBps,273.1,MB/s
+2026-12-13 16:08,"baseline, idle lab",disk,seq-read-1M_iops,260,IOPS
+2026-12-13 16:08,"baseline, idle lab",disk,seq-read-1M_lat_avg_ms,61.243,ms
+2026-12-13 16:08,"baseline, idle lab",disk,seq-read-1M_lat_p99_ms,198.181,ms
+2026-12-13 16:08,"baseline, idle lab",disk,rand-write-4k_MBps,17.2,MB/s
+2026-12-13 16:08,"baseline, idle lab",disk,rand-write-4k_iops,4196,IOPS
+2026-12-13 16:08,"baseline, idle lab",disk,rand-write-4k_lat_avg_ms,7.615,ms
+2026-12-13 16:08,"baseline, idle lab",disk,rand-write-4k_lat_p99_ms,32.637,ms
+2026-12-13 16:08,"baseline, idle lab",disk,rand-read-4k_MBps,7.3,MB/s
+2026-12-13 16:08,"baseline, idle lab",disk,rand-read-4k_iops,1781,IOPS
+2026-12-13 16:08,"baseline, idle lab",disk,rand-read-4k_lat_avg_ms,17.956,ms
+2026-12-13 16:08,"baseline, idle lab",disk,rand-read-4k_lat_p99_ms,93.848,ms
+2026-12-13 16:09,"baseline, idle lab",stress,cpu_bogo_ops_per_s,527.38,ops/s
+2026-12-13 16:09,"baseline, idle lab",stress,vm_bogo_ops_per_s,0.0,ops/s
