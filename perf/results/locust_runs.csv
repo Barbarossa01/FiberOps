@@ -1,0 +1,2 @@
+"time","label","users","spawn_rate","duration","payload_onts","requests","failures","req_per_s","avg_ms","p50_ms","p95_ms","p99_ms","max_ms","report"
+"2026-12-12 20:19","20 users, 100-ONT payload (first test)","20","5","60s","100","336","0","5.43","1450","580","6300","8100","8578","locust_20261212-201833.html"

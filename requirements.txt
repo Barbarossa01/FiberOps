@@ -1,0 +1,10 @@
+# Python packages for the local lab: collector, API, simulator and test scripts
+# (Locust and the iperf3/fio/stress-ng tools run in Docker and are not needed here)
+ncclient>=0.7
+lxml>=6.0
+prometheus-client>=0.26
+docker>=7.1
+requests>=2.32
+fastapi[standard]>=0.115
+uvicorn>=0.30
+boto3>=1.35

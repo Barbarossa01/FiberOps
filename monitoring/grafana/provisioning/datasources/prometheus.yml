@@ -1,0 +1,13 @@
+# Loaded automatically by Grafana on start (mounted at /etc/grafana/provisioning).
+apiVersion: 1
+
+datasources:
+  - name: FiberOps Prometheus
+    uid: fiberops-prom          # dashboards refer to this uid
+    type: prometheus
+    access: proxy
+    url: http://prometheus:9090 # container name on the "monitoring" network
+    isDefault: false
+    editable: true
+    jsonData:
+      timeInterval: 5s          # matches the Prometheus scrape interval
